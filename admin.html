@@ -40,7 +40,7 @@ const cfg={apiKey:"AIzaSyB1qBqctwvv5WY7gcJLu6gKkPDYxRwbhco",authDomain:"elegan-e
 const app=initializeApp(cfg),db=getFirestore(app),$=i=>document.getElementById(i);
 const nick=v=>v.trim().toLowerCase(),mail=u=>u+'@elegan.local';
 const bad=e=>['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email'].includes(e.code);
-const ADMIN='oG71NPWZfWgcu8PTMCVWZ8jFuBS2';
+const ADMIN='fmIelXD6B7dU66c5mHdGeugBurW2';
 const auth=initializeAuth(app,{persistence:inMemoryPersistence});
 const second=initializeAuth(initializeApp(cfg,'ekle'),{persistence:inMemoryPersistence});
 async function draw(){const l=$('list');
