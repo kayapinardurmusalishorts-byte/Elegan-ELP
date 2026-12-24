@@ -61,7 +61,7 @@ await setDoc(doc(db,'users',c.user.uid),{u,n});await signOut(second);$('a').rese
 catch(e){E.textContent=bad(e)?'Bu kullanıcı adının eski bir hesabı var. Eski şifresini gir veya konsoldan sil.':'Kaydedilemedi: '+e.code}
 $('ab').disabled=false}}
 $('g').onsubmit=async ev=>{ev.preventDefault();$('gb').disabled=true;$('ge').textContent='';
-try{const c=await signInWithEmailAndPassword(auth,mail('admin'),$('gp').value);if(c.user.uid===ADMIN)return open_();await signOut(auth);$('ge').textContent='Bu hesap yönetici değil.'}
+try{const c=await signInWithEmailAndPassword(auth,'admin@elegan.one',$('gp').value);if(c.user.uid===ADMIN)return open_();await signOut(auth);$('ge').textContent='Bu hesap yönetici değil.'}
 catch(e){$('ge').textContent=bad(e)?'Şifre yanlış.':'Bağlantı hatası: '+e.code}
 $('gb').disabled=false};
 </script></body></html>
