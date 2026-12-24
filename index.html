@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Elegan Developer Portal</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--fg:#fff;--mut:#8b90a0;--fld:#0d0f14;--bd:#232734;--btn:#f3f4f8;--btnt:#000;--err:#ff6b6b;--glow:rgba(110,130,255,.18);--gl:rgba(8,10,16,.55);--glb:rgba(255,255,255,.1);color-scheme:dark}
+@media(prefers-color-scheme:light){:root{--bg:#fff;--fg:#0b0d12;--mut:#5d6373;--fld:#f4f5f8;--bd:#d9dce5;--btn:#0b0d12;--btnt:#fff;--err:#c62828;--glow:rgba(90,110,255,.14);--gl:rgba(236,239,248,.6);--glb:rgba(15,20,40,.1);color-scheme:light}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:16px/1.45 Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(40% 35% at 25% 28%,var(--glow),transparent 70%),radial-gradient(38% 32% at 78% 74%,var(--glow),transparent 70%)}
+header{position:relative;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px 14px;background:var(--gl);border-bottom:1px solid var(--glb);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-size:20px;font-weight:700;letter-spacing:-.02em}
+.s{display:none}@media(max-width:430px){.l{display:none}.s{display:inline}}
+main{position:relative;flex:1;width:100%;max-width:400px;margin:auto;padding:32px 20px calc(env(safe-area-inset-bottom,0px) + 32px);display:flex;flex-direction:column;justify-content:center}
+h1{margin:0 0 6px;font-size:28px;letter-spacing:-.03em}p{margin:0 0 22px;color:var(--mut)}
+form{display:grid;gap:10px}
+input,button{font:inherit;border-radius:14px;padding:13px 16px;border:1px solid var(--bd);min-width:0}
+input{background:var(--fld);color:var(--fg)}
+button{background:var(--btn);color:var(--btnt);border-color:transparent;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5}button.g{background:none;color:var(--fg);border-color:var(--bd)}
+:focus-visible{outline:2px solid var(--mut);outline-offset:2px}
+.e{color:var(--err);min-height:1.45em;margin:0;font-size:14px}
+ul{list-style:none;padding:0;margin:8px 0 20px}li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--bd);overflow-wrap:anywhere}li small{display:block;color:var(--mut)}li button{padding:8px 14px;font-size:14px}
+</style></head><body>
+<header><span class="l">Elegan Developer Portal</span><span class="s">Elegan EDP</span></header>
+<main>
+<section id="in"><h1>Giriş yap</h1><p>Hesabınla devam et.</p>
+<form id="f"><input id="u" placeholder="Kullanıcı adı" aria-label="Kullanıcı adı" autocomplete="username" autocapitalize="none" required>
+<input id="p" type="password" placeholder="Şifre" aria-label="Şifre" autocomplete="current-password" required>
+<button id="b">Giriş yap</button><p class="e" id="e" role="alert"></p></form></section>
+<section id="ok" hidden><h1 id="hi"></h1><p>Portala giriş yaptın.</p><button class="g" id="out">Çıkış yap</button></section>
+</main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js';
+import {getAuth,initializeAuth,inMemoryPersistence,browserSessionPersistence,setPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,getDocs,collection} from 'https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js';
+const cfg={apiKey:"AIzaSyB1qBqctwvv5WY7gcJLu6gKkPDYxRwbhco",authDomain:"elegan-edp.firebaseapp.com",projectId:"elegan-edp",storageBucket:"elegan-edp.firebasestorage.app",messagingSenderId:"296427260588",appId:"1:296427260588:web:94e0d98743f564ae55ad09"};
+const app=initializeApp(cfg),db=getFirestore(app),$=i=>document.getElementById(i);
+const nick=v=>v.trim().toLowerCase(),mail=u=>u+'@elegan.local';
+const bad=e=>['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email'].includes(e.code);
+const auth=getAuth(app),ready=setPersistence(auth,browserSessionPersistence);
+const show=n=>{$('hi').textContent=n?'Hoş geldin, '+n:'';$('in').hidden=!!n;$('ok').hidden=!n};
+onAuthStateChanged(auth,async user=>{if(!user)return show();
+try{const d=await getDoc(doc(db,'users',user.uid));
+if(d.exists()){show(d.data().n);$('f').reset()}else{$('e').textContent='Bu hesabın portal erişimi yok.';await signOut(auth)}}
+catch(x){$('e').textContent='Erişim kontrol edilemedi. Tekrar dene.';await signOut(auth)}
+$('b').disabled=false});
+$('f').onsubmit=async ev=>{ev.preventDefault();$('e').textContent='';$('b').disabled=true;
+try{await ready;await signInWithEmailAndPassword(auth,mail(nick($('u').value)),$('p').value)}
+catch(x){$('e').textContent=bad(x)?'Kullanıcı adı veya şifre hatalı.':'Bağlantı hatası: '+x.code;$('b').disabled=false}};
+$('out').onclick=()=>signOut(auth);
+</script></body></html>
